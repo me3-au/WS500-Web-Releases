@@ -1,10 +1,13 @@
-# WS500 Util · Web 1.1.1
+# WS500 Util · Web 1.2.0
 
 [Open the editor](https://ws500.nfbr.net/) · [Read the user guide](https://ws500.nfbr.net/guide.html) · [Download current source](https://ws500.nfbr.net/ws500-source.zip)
 
 An independent browser editor for Wakespeed WS500 and WS500 Pro configuration files.
 Open a local file, inspect settings, check a configuration and prepare transfer instructions.
 Files stay in your browser. The editor never connects directly to the regulator.
+
+On wide displays, file actions sit beside the filename. On smaller screens,
+use the section picker above the fields and scroll to the top for file actions.
 
 ## Moving from the desktop edition
 
