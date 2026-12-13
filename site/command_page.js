@@ -31,6 +31,13 @@ export class CommandPage {
       list.append(row.el);
     });
 
+    this.rpmBuckets = this.rows.filter(row => row.spec.rpm_bucket);
+    if (this.rpmBuckets.length) {
+      this.rpmRow = this.rowByName.get(this.rpmBuckets[0].spec.rpm_bucket.field);
+      this.rpmRanges = h("div", { class: "rpm-ranges", hidden: true, role: "group", "aria-label": "RPM ranges", "aria-live": "polite" });
+      this.rpmRow.descEl.before(this.rpmRanges);
+    }
+
     const extra = cmd.values.length - fields.length;
     let extraEl = null;
     if (extra > 0) {
@@ -88,6 +95,16 @@ export class CommandPage {
   }
 
   refreshPrefixes() {
+    if (this.rpmRow) {
+      const [value, valid] = this.rpmRow.value();
+      const rpm = valid && Number(value) !== 0 ? value : "";
+      if (rpm !== this.lastRpm) {
+        this.lastRpm = rpm;
+        this.rpmRanges.hidden = !rpm;
+        this.rpmRanges.replaceChildren(...this.rpmBuckets.map(({ spec }) =>
+          h("div", {}, h("b", { text: spec.name }), " ", wc.rpmBucketRange(rpm, spec.rpm_bucket.index))));
+      }
+    }
     for (const row of this.rows) {
       let prefix = "";
       const pf = row.spec.prefix_from;
@@ -97,11 +114,7 @@ export class CommandPage {
       }
       const rb = row.spec.rpm_bucket;
       if (rb) {
-        const [val] = this.lookup(rb.command ?? this.cmd.code, rb.field);
-        if (val !== null) {
-          const bp = wc.rpmBucketPrefix(val, Number(rb.index));
-          if (bp) prefix = escapeHtml(bp) + prefix;
-        }
+        prefix = escapeHtml(wc.rpmBucketPrefix(this.lastRpm, rb.index)) + prefix;
       }
       row.setDescPrefix(prefix);
     }
@@ -130,7 +143,7 @@ export class CommandPage {
       else res = this.evalConditions([dep], "any");
       const [match, reasons, active] = res;
       row.setDisabledByDep(match, reasons.join(" AND "));
-      row.setInfoText(!match && active.length ? `Active: ${active.join(", ")}` : "");
+      row.setInfoText(!row.spec.rpm_bucket && !match && active.length ? `Active: ${active.join(", ")}` : "");
     }
   }
 

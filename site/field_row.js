@@ -475,7 +475,7 @@ export class FieldRow {
         this.setEditorValue(wc.defaultStr(this.spec));
         this.noteEdit = "";
         this.setInvalid(false);
-        this.noteDisabled = reason ? `disabled by ${reason}` : "disabled";
+        this.noteDisabled = this.spec.rpm_bucket ? "" : (reason ? `disabled by ${reason}` : "disabled");
       } else {
         this.noteDisabled = reason
           ? `not in use (${reason}) - kept editable for safety`

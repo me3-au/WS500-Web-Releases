@@ -391,11 +391,11 @@ export function compareNumeric(val, cond) {
 }
 
 /**
- * 'RPM start-end: ' label for RFM bucket `index` (1..8). The guide rounds
+ * Range label for RFM bucket `index` (1..8). The guide rounds
  * RFM_RPM down to the nearest 100 before bucketing; bucket 8 has no upper
  * limit. '' when RFM_RPM is 0 or unparseable.
  */
-export function rpmBucketPrefix(rfmRpmStr, index) {
+export function rpmBucketRange(rfmRpmStr, index) {
   const f = pyFloat(rfmRpmStr);
   if (f === null || !Number.isFinite(f)) return "";
   const rfm = Math.abs(Math.trunc(f));
@@ -403,8 +403,12 @@ export function rpmBucketPrefix(rfmRpmStr, index) {
   const rangeDiv = (Math.floor(rfm / 100) * 100) / 8.0;
   const start = Math.trunc((index - 1) * rangeDiv);
   const end = Math.trunc(index * rangeDiv);
-  if (index >= 8) return `RPM ${start}+ : `;
-  return `RPM ${start}-${end}: `;
+  return index >= 8 ? `${start}+` : `${start}-${end}`;
+}
+
+export function rpmBucketPrefix(rfmRpmStr, index) {
+  const range = rpmBucketRange(rfmRpmStr, index);
+  return range ? `RPM ${range}${index >= 8 ? " " : ""}: ` : "";
 }
 
 /** Every header line must start with '#' or '.'; blank -> '#', else '# ' prefix. */
