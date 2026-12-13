@@ -1,4 +1,4 @@
-# WS500 Util · Web 1.4.4
+# WS500 Util · Web 1.4.5
 
 [Open the editor](https://ws500.nfbr.net/) · [Read the user guide](https://ws500.nfbr.net/guide.html) · [Download current source](https://ws500.nfbr.net/ws500-source.zip)
 
