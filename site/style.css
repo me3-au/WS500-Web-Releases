@@ -336,8 +336,8 @@ html { scroll-padding-block: 96px 104px; }
   .cell.note:empty { display: none; }
 }
 @media (max-width: 900px) {
-  :root { --status-h: 48px; }
-  html { scroll-padding-block: 68px 120px; }
+  body { padding-bottom: 0; }
+  html { scroll-padding-block: 60px 12px; }
   .topbar { position: static; flex-wrap: wrap; height: auto; padding: 10px 12px; gap: 8px 16px; }
   .doc { flex: 1; }
   .brand-version { display: none; }
@@ -346,7 +346,10 @@ html { scroll-padding-block: 96px 104px; }
   .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 0; }
   .sidebar { top: 0; z-index: 10; height: auto; overflow: visible; border-right: 0; border-bottom: 1px solid var(--border); padding: 8px 12px; }
   .nav, .row.head { display: none; }
-  .nav-select-wrap { display: block; }
+  .nav-select-wrap { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; }
+  .nav-select-wrap .btn { padding: 0; font-size: 22px; }
+  .nav-select-wrap select { min-width: 0; text-overflow: ellipsis; }
+  .page-foot { position: static; }
   .main { padding: 16px 12px 24px; }
   .row { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 12px; gap: 8px; }
   .cell.name, .cell.current, .cell.editor { grid-row: auto; }
@@ -358,9 +361,9 @@ html { scroll-padding-block: 96px 104px; }
   .cell.current { order: 3; } .cell.editor { order: 2; } .cell.range { order: 4; } .cell.default { order: 5; } .cell.note { order: 6; } .desc { order: 7; }
   input[type=text], input[type=password], input[type=number], select, textarea.notes { width: 100%; font-size: 16px; }
   .btn, .check, input:not([type=checkbox], [type=radio]), select { min-height: 44px; }
-  .statusbar { position: static; height: auto; padding: 12px; justify-content: center; }
+  .statusbar { position: static; height: auto; padding: 10px 12px; flex-direction: column; gap: 6px; }
   .legal-link { margin: 0; }
-  .status { white-space: normal; overflow: auto; overflow-wrap: anywhere; position: fixed; inset: auto 0 0; z-index: 20; padding: 5px 12px; height: var(--status-h); background: var(--surface); border-top: 1px solid var(--border); }
+  .status { flex: none; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
 }
 @media (max-width: 480px) {
   .actions { grid-template-columns: repeat(3, 1fr); }

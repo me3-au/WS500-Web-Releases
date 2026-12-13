@@ -36,10 +36,11 @@
 
   <div class="layout">
     <aside class="sidebar" id="sidebar" hidden>
-      <label class="nav-select-wrap">
-        <span class="sr-only">Page</span>
-        <select id="nav-select"></select>
-      </label>
+      <nav class="nav-select-wrap" aria-label="Config sections">
+        <button class="btn" id="nav-prev" type="button" aria-label="Previous section" disabled>&larr;</button>
+        <select id="nav-select" aria-label="Section"></select>
+        <button class="btn" id="nav-next" type="button" aria-label="Next section" disabled>&rarr;</button>
+      </nav>
       <nav class="nav" id="nav" aria-label="Config sections"></nav>
     </aside>
     <main class="main" id="main">

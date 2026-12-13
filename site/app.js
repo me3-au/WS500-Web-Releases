@@ -64,6 +64,10 @@ class App {
     document.getElementById("btn-disclaimer").addEventListener("click", () => this.showDisclaimer());
     this.saveBtn.addEventListener("click", () => this.save());
     this.saveAsBtn.addEventListener("click", () => this.save({ saveAs: true }));
+    this.prevSection = document.getElementById("nav-prev");
+    this.nextSection = document.getElementById("nav-next");
+    this.prevSection.addEventListener("click", () => this.stepSection(-1));
+    this.nextSection.addEventListener("click", () => this.stepSection(1));
     this.navSelect.addEventListener("change", () => this.showPage(this.navSelect.value));
     this.fileInput = h("input", { type: "file", accept: ".txt,.cfg,text/plain", hidden: true,
       onchange: () => { const f = this.fileInput.files[0]; this.fileInput.value = ""; if (f) this.openFile(f, null); } });
@@ -815,7 +819,14 @@ class App {
     this.showPage("summary");
   }
 
-  showPage(key) {
+  stepSection(delta) {
+    const target = this.navItems[this.navSelect.selectedIndex + delta];
+    if (!target) return;
+    // Keep the arrows in reach without bringing the file toolbar back into view.
+    this.showPage(target.key, this.main.parentElement.offsetTop);
+  }
+
+  showPage(key, top = 0) {
     for (const item of this.navItems) {
       const on = item.key === key;
       item.pageEl.hidden = !on;
@@ -823,9 +834,11 @@ class App {
       if (on) item.el.setAttribute("aria-current", "page"); else item.el.removeAttribute("aria-current");
     }
     this.navSelect.value = key;
+    this.prevSection.disabled = this.navSelect.selectedIndex <= 0;
+    this.nextSection.disabled = this.navSelect.selectedIndex >= this.navItems.length - 1;
     if (key === "preview") this.preview.refresh();
     this.main.scrollTop = 0;
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top });
   }
 
   versions() {

@@ -1,4 +1,4 @@
-# WS500 Util · Web 1.3.1
+# WS500 Util · Web 1.4.0
 
 [Open the editor](https://ws500.nfbr.net/) · [Read the user guide](https://ws500.nfbr.net/guide.html) · [Download current source](https://ws500.nfbr.net/ws500-source.zip)
 
@@ -7,7 +7,8 @@ Open a local file, inspect settings, check a configuration and prepare transfer 
 Files stay in your browser. The editor never connects directly to the regulator.
 
 On wide displays, file actions sit beside the filename. On smaller screens,
-use the section picker above the fields and scroll to the top for file actions.
+tap the arrows above the fields to move one section at a time or use the picker
+to jump to a section. Scroll to the top for file actions.
 
 ## Review and recovery
 
