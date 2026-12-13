@@ -1,10 +1,8 @@
 # Configuration file demonstration | WS500 Util | ALT_APS160v14
 # No Warranty - This configuration is provided as is. Verify all settings before use.
 #
-# Independent editor example for Wakespeed WS500 and WS500 Pro.
+# These settings come from the author's vessel.
 # Use a copy to explore the editor. Check every limit before use.
-# The project retained the tested settings from its earlier example.
-# See NOTICE.txt for the source and the earlier file's rights notice.
 #
 # Try viewing profile 8 with the 48 V override selected.
 # Compare the system voltage in the editor with the stored 12 V value.

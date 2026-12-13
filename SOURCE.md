@@ -4,7 +4,7 @@ Copyright © 2026 Paul (nfbr.net). The project software is free software under
 the GNU General Public License, version 3 or any later version. You can use,
 study, modify and redistribute it under those terms. It comes without warranty.
 See LICENSE for the full text and app/NOTICE.txt for compatibility information,
-trademarks and the provenance of the demonstration settings.
+trademarks and the sample configuration.
 
 This archive contains the editable modules, HTML and CSS in site/, the matching
 data files in app/, and the build script. REVISION records the web commit or

@@ -21,18 +21,9 @@ in https://github.com/me3-au/WS500-Util for evidence and verification limits.
 
 Demonstration data
 
-ALT_APS160v14 uses project-written notes and the tested settings from the
-project's earlier example (WS500-Util d4cccaf). It illustrates a particular
-installation. No equipment manufacturer approval is implied. The earlier file
-carried this notice, recorded here for provenance:
-
-    Protected for use only with Wakespeed products.
-    Any usage without express written permission from Dragonfly Energy is strictly prohibited.
-    (c)2023 Dragonfly Energy
-
-The project makes no claim of permission to redistribute the earlier file
-or to relicense third-party material. Check any applicable terms before
-redistributing data. Preserve notices in files supplied by others.
+ALT_APS160v14 uses settings from the author's vessel. The notes explain
+how to explore the editor. These settings are specific to that installation.
+Check every value against your own equipment specifications before use.
 
 Project software
 

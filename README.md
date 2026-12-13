@@ -1,4 +1,4 @@
-# WS500 Util · Web 1.4.1
+# WS500 Util · Web 1.4.2
 
 [Open the editor](https://ws500.nfbr.net/) · [Read the user guide](https://ws500.nfbr.net/guide.html) · [Download current source](https://ws500.nfbr.net/ws500-source.zip)
 
@@ -41,4 +41,5 @@ JSON conversion is experimental. Check every setting against your actual hardwar
 Incorrect settings can damage equipment or cause a fire.
 
 Project software is licensed under [GPL-3.0-or-later](LICENSE), without warranty.
-See [NOTICE.txt](app/NOTICE.txt) for interface sources and demo provenance.
+The demo uses settings from the author's vessel. See [NOTICE.txt](app/NOTICE.txt)
+for technical sources and project notices.

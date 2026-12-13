@@ -881,7 +881,7 @@ function legalNotice() {
     h("p", {}, h("b", { text: "Interoperability. " }),
       "This editor implements the published ASCII interface. App JSON mappings are inferred. " +
       "The manual and manufacturer software are not included. Third-party materials retain their own terms. ",
-      h("a", { href: "NOTICE.txt", target: "_blank", rel: "noopener", text: "Sources and demo provenance" }), "."),
+      h("a", { href: "NOTICE.txt", target: "_blank", rel: "noopener", text: "Technical sources and project notices" }), "."),
     h("p", {}, "© 2026 NFBR. ",
       h("a", { href: "https://nfbr.net/about/", target: "_blank", rel: "noopener", text: "An NFBR Project" }),
       ". Free software under the ",
