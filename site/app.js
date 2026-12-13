@@ -760,7 +760,7 @@ class App {
     const container = h("div", { class: "pages" });
 
     const addNav = (key, label, page, el, group) => {
-      const btn = h("button", { class: "nav-item", "data-key": key, title: label, onclick: () => this.showPage(key), text: label });
+      const btn = h("button", { class: "nav-item", "data-key": key, title: label, onclick: () => this.showPage(key), text: label.replace("Charge Profile - ", "") });
       this.nav.append(btn);
       (group ?? this.navSelect).append(h("option", { value: key, text: label }));
       this.navItems.push({ key, el: btn, page, pageEl: el });
