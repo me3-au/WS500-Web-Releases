@@ -121,7 +121,7 @@ export class PreviewPage {
   }
 
   refresh() {
-    try { this.pre.textContent = wc.renderFile(this.app.cf); }
+    try { this.pre.textContent = wc.renderForSave(this.app.cf); }
     catch (e) { this.pre.textContent = `<render error: ${e.message}>`; }
   }
 }

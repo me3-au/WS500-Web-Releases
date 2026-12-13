@@ -14,7 +14,7 @@
  * The bundled map defines conversions. Regression fixtures live in test/fixtures.
  */
 import {
-  CommandLine, schemaByCode, validate, pyFloat, pyInt, pyFixed, pyRound, pyStrip,
+  NO_WARRANTY, CommandLine, schemaByCode, validate, pyFloat, pyInt, pyFixed, pyRound, pyStrip,
   pySplitlines, pyStr,
 } from "./ws_config.js";
 import { APP } from "./version.js";
@@ -306,6 +306,7 @@ export function readoutToConfig(text, schema, tmap, sourceName = "", today = new
   const got = ["SCV", "CST", "ENG", "NPC", "SST"].filter((t) => usable.get(t)).concat(profiles.map((n) => `CPE ${n}`));
   const header = [
     "# Configuration read back from a WS500 regulator",
+    NO_WARRANTY,
     "#",
     `#     Imported ${isoDate(today)} by ${app}` + (sourceName ? ` from ${sourceName}` : ""),
   ];
@@ -583,6 +584,7 @@ export function appJsonToConfig(data, schema, tmap, sourceName = "", today = new
   const comps = isObj(data.components) ? data.components : {};
   const header = [
     "# Configuration converted from a Wakespeed app file",
+    NO_WARRANTY,
     "#",
     `#     Imported ${isoDate(today)} by ${app}` + (sourceName ? ` from ${sourceName}` : ""),
   ];

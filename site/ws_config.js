@@ -267,6 +267,16 @@ export function parseText(text) {
   return cf;
 }
 
+export const NO_WARRANTY = "# No Warranty - This configuration is provided as is. Verify all settings before use.";
+
+// Keep lossless rendering separate from the text file the editor distributes.
+export function renderForSave(cf) {
+  const text = renderFile(cf);
+  if (!cf.commands.length || cf.headerComments().some(line => line.trim() === NO_WARRANTY)) return text;
+  const bom = cf.bom ? "\uFEFF" : "";
+  return bom + NO_WARRANTY + cf.newline + text.slice(bom.length);
+}
+
 /** Reconstruct file text: dirty commands re-rendered, everything else verbatim. */
 export function renderFile(cf) {
   const byIndex = new Map(cf.commands.map((c) => [c.lineIndex, c]));
@@ -524,6 +534,7 @@ export function generateSummary(cf, schemaMap, name, today) {
   const out = [
     `# Configuration: ${name || "(unnamed)"}`,
     `# Generated: ${today}`,
+    NO_WARRANTY,
     "#",
     "# Non-default settings:",
   ];

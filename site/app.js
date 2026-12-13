@@ -535,7 +535,7 @@ class App {
 
   async writeDocument(saveAs) {
     const snapshot = this.cf;
-    const text = wc.renderFile(snapshot);
+    const text = wc.renderForSave(snapshot);
     try {
       if (this.handle && !saveAs) {
         await this.writeHandle(this.handle, text);
@@ -556,7 +556,7 @@ class App {
       return false;
     }
     if (snapshot !== this.cf) return false;
-    if (text !== wc.renderFile(snapshot)) {
+    if (text !== wc.renderForSave(snapshot)) {
       this.summary.setFile();
       this.setStatus("Earlier version saved. Newer changes still need saving.", "warn");
       return false;

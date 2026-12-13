@@ -1,4 +1,5 @@
 # Configuration file demonstration | WS500 Util | ALT_APS160v14
+# No Warranty - This configuration is provided as is. Verify all settings before use.
 #
 # Independent editor example for Wakespeed WS500 and WS500 Pro.
 # Use a copy to explore the editor. Check every limit before use.
