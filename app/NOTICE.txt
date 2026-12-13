@@ -1,0 +1,41 @@
+WS500 Util | Interoperability and third-party notices
+
+The editor is an independent implementation of the interface used by
+Wakespeed WS500 and WS500 Pro regulators. It includes no Wakespeed firmware,
+manufacturer application code or copy of the manual. Wakespeed and Dragonfly
+Energy do not sponsor or endorse this project. Product names identify
+compatibility and belong to their respective owners.
+
+Technical sources
+
+Dragonfly Energy, Wakespeed Communications and Configuration Guide v2.6.1
+(2025), https://www.wakespeed.com/wp-content/uploads/Wakespeed-Communications-and-Configuration-Guide-v2.6.1-1.pdf
+
+Page 21 describes third-party ASCII clients. Pages 25–43 document status
+messages. The command pages referenced in ws_schema.json specify field order,
+units, ranges and scaling. Protocol tokens and positions are retained for
+compatibility. The project supplies the implementation and editor help.
+The guide does not establish the app JSON format. Those mappings are inferred
+from field names and examples. See docs/TRANSFER_MAPPING.md and docs/REFERENCE.md
+in https://github.com/me3-au/WS500-Util for evidence and verification limits.
+
+Demonstration data
+
+ALT_APS160v14 uses project-written notes and the tested settings from the
+project's earlier example (WS500-Util d4cccaf). It illustrates a particular
+installation. No equipment manufacturer approval is implied. The earlier file
+carried this notice, recorded here for provenance:
+
+    Protected for use only with Wakespeed products.
+    Any usage without express written permission from Dragonfly Energy is strictly prohibited.
+    (c)2023 Dragonfly Energy
+
+The project makes no claim of permission to redistribute the earlier file
+or to relicense third-party material. Check any applicable terms before
+redistributing data. Preserve notices in files supplied by others.
+
+Project software
+
+Copyright (c) 2026 Paul (nfbr.net). The project software is available under
+the GNU General Public License version 3 or any later version, without warranty.
+See LICENSE. Third-party materials remain subject to their own terms.

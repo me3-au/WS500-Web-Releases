@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WS500 Util | Browser guide</title>
+<style>
+  :root { color-scheme: light dark; font: 1.05rem/1.6 system-ui,sans-serif }
+  body { max-width: 43rem; margin: 2rem auto 5rem; padding: 0 1.2rem }
+  h1,h2 { line-height: 1.2; margin-top: 1.5em }
+  li { margin: .5rem 0 }
+  a { color: light-dark(#08646a,#72dad2) }
+</style>
+<main>
+<a href="./">← Open WS500 Util</a>
+<h1>WS500 Util browser guide</h1>
+<p>WS500 Util edits local configuration files for Wakespeed WS500 and WS500 Pro regulators.
+Your files stay in the browser. The editor has no direct connection to your regulator.</p>
+<h2>Moving from the desktop app</h2>
+<p>The desktop edition is retired. Back up your files and use <strong>Open</strong> to
+select an existing configuration text file. No conversion or installation is required.
+Use <strong>Try the sample config</strong> to practise without opening a personal file.</p>
+<h2>Edit and save</h2>
+<ol>
+<li>Check the voltage in Summary. Apply or revert pending voltage edits before changing
+SV_Override on $SCO. A stored value of 14.00 displays as 56 V at ×4 and 28 V at ×2.
+Auto uses a 12 V reference. The editor cannot measure your installation.</li>
+<li>Choose a command and edit the New column. <strong>Apply to file</strong> validates that
+page. Where supported, Apply writes to the open file or asks for a destination.
+Otherwise use <strong>Download</strong> after applying.</li>
+<li>Use <strong>Save as</strong> to keep a separate copy. When prompted, choose
+<strong>Apply all and save</strong> to include pending edits. <strong>Applied changes only</strong>
+excludes them. Review File Preview and reopen the saved copy to check your changes.</li>
+<li>Use <strong>Summary → Check configuration</strong>. Select a finding to visit its page.
+Resolve duplicates in a text editor, then reopen the file. Confirm the limits against your
+battery, alternator and wiring specifications. Incorrect settings can cause a fire.</li>
+</ol>
+<h2>Read and transfer settings</h2>
+<p>Keep a backup of the regulator's current settings. Treat raw logs, instructions and files
+as private because they can contain passwords. Level 2 lockout requires factory service to clear.</p>
+<ul>
+<li><strong>USB and PuTTY</strong> — Select Help → How to read a regulator for logging and
+connection instructions. Choose Import → Regulator readout and review the report.
+To transfer changes, use Send → PuTTY instructions. Follow the response checks for each
+line and stop on an error. Read the configuration back to confirm it.</li>
+<li><strong>Wakespeed app</strong> — Use Import → Wakespeed app file for a JSON export.
+Review any missing or inferred fields. For the reverse direction use Send → Wakespeed app file.
+Check every value in the manufacturer’s app before transfer. Bluetooth requires WS500 Pro.
+Android also supports USB OTG. The JSON mapping is experimental.</li>
+</ul>
+<h2>Reference and source</h2>
+<p>See the manufacturer's <a href="https://www.wakespeed.com/wp-content/uploads/Wakespeed-Communications-and-Configuration-Guide-v2.6.1-1.pdf">Communications and Configuration Guide v2.6.1</a>.
+Command pages link to the relevant sections. Help → About lists the software version and data identifiers.</p>
+<p><a href="ws500-source.zip" download>Source ZIP</a> · <a href="LICENSE.txt">GPL</a> ·
+<a href="NOTICE.txt">Interoperability and demo notices</a></p>
+</main>
+</html>
