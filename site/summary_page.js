@@ -21,7 +21,7 @@ export class SummaryPage {
     this.nameInput.value = app.currentName();
     this.nameInput.disabled = !cf.find("SCN");
     this.fileEl = h("p", { class: "dim" });
-    this.notes = h("textarea", { class: "notes mono", rows: "14", spellcheck: "false", oninput: () => { this.refresh(); this.app.updateChrome(); } });
+    this.notes = h("textarea", { class: "notes mono", id: "header-notes", rows: "14", spellcheck: "false", oninput: () => { this.refresh(); this.app.updateChrome(); } });
     this.notes.value = this.headerInitial;
     this.applyBtn = h("button", { class: "btn primary", disabled: true, onclick: () => this.apply(), text: "Apply to file" });
 
@@ -39,9 +39,12 @@ export class SummaryPage {
         this.nameInput,
         h("span", { class: "muted small", text: this.nameInput.disabled ? "Name unavailable without $SCN." : "Syncs $SCN Reg Name, the page title and the save filename. No spaces, commas or @." })),
       stats,
-      h("button", { class: "btn", text: "Check configuration", onclick: () => app.checkDocument() }),
+      h("div", { class: "field-line" },
+        h("button", { class: "btn", text: "Check configuration", onclick: () => app.checkDocument() }),
+        h("button", { class: "btn", text: "Download original", onclick: () => app.backup() }),
+        h("span", { class: "small muted", text: "Original files may contain passwords. Keep backups private." })),
       h("div", { class: "notes-head" },
-        h("label", { class: "strong", text: "Header notes (saved with the file)" }),
+        h("label", { class: "strong", for: "header-notes", text: "Header notes (saved with the file)" }),
         h("button", {
           class: "btn", onclick: () => this.generate(), text: "Generate New Summary",
           title: "Replace the notes with the config name, today's date, and every non-default field.",
@@ -61,7 +64,7 @@ export class SummaryPage {
 
   onNameTyped() {
     // Reject spaces, commas and '@' at the keystroke, like the Qt validator.
-    const clean = [...this.nameInput.value.replace(/[ ,@]/g, "")].slice(0, 18).join("");
+    const clean = [...this.nameInput.value.replace(/[\s,@]/g, "")].slice(0, 18).join("");
     if (clean !== this.nameInput.value) {
       const pos = Math.max(0, (this.nameInput.selectionStart ?? clean.length) - (this.nameInput.value.length - clean.length));
       this.nameInput.value = clean;
@@ -90,14 +93,14 @@ export class SummaryPage {
   }
 
   apply() {
-    this.commitNotes();
-    return this.app.onHeaderApplied();
+    return this.app.applyPage(this);
   }
 
-  commitNotes() {
+  commitNotes(target = this.app.cf) {
     if (this.notes.value !== this.headerInitial) {
       const text = wc.canonicalizeHeader(this.notes.value.replace(/\r\n?/g, "\n"));
-      this.app.cf.setHeaderBlock(text);
+      target.setHeaderBlock(text);
+      if (target !== this.app.cf) return;
       this.app.headerUnsaved = true;
       this.notes.value = text;
       this.headerInitial = text;

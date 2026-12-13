@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 # Public distribution allowlist. Never walk a checkout or a user's samples folder.
 SITE = (
     "index.html", "guide.html", "style.css", "app.js", "checks.js", "command_page.js",
-    "field_row.js", "summary_page.js", "ui.js", "version.js",
+    "review.js", "field_row.js", "summary_page.js", "ui.js", "version.js",
     "ws_config.js", "ws_transfer.js",
 )
 DATA = ("ws_schema.json", "ws_transfer_map.json", "samples/ALT_APS160v14.txt", "NOTICE.txt")

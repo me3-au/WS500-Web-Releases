@@ -1,4 +1,4 @@
-# WS500 Util · Web 1.2.0
+# WS500 Util · Web 1.3.0
 
 [Open the editor](https://ws500.nfbr.net/) · [Read the user guide](https://ws500.nfbr.net/guide.html) · [Download current source](https://ws500.nfbr.net/ws500-source.zip)
 
@@ -8,6 +8,13 @@ Files stay in your browser. The editor never connects directly to the regulator.
 
 On wide displays, file actions sit beside the filename. On smaller screens,
 use the section picker above the fields and scroll to the top for file actions.
+
+## Review and recovery
+
+Modified fields stay highlighted until saved. Review the before and after values
+before writing changed text configurations. Choose **Download original** in
+Summary or during review to keep the input file, including an imported log or
+JSON file. Save this backup before closing the tab. It may contain passwords.
 
 ## Moving from the desktop edition
 

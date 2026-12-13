@@ -311,6 +311,7 @@ export function markSaved(cf) {
 
 /** Returns [ok, errorMessage]. Empty is invalid for numerics. */
 export function validate(valueStr, spec) {
+  if (RE_LINEBREAK.test(valueStr)) return [false, "line breaks are not allowed"];
   const t = spec.type ?? "string";
   if (t === "string" || t === "csv_strings") {
     const maxLen = spec.max_len;
@@ -329,6 +330,7 @@ export function validate(valueStr, spec) {
 function checkRange(v, spec) {
   if (!Number.isFinite(v)) return [false, "expected a finite number"];
   const lo = spec.min, hi = spec.max;
+  if (spec.min_abs && Math.abs(v) < spec.min_abs) return [false, "magnitude must be at least " + spec.min_abs];
   if (lo !== undefined && lo !== null && v < lo) return [false, `< min (${pyStr(lo, spec.type)})`];
   if (hi !== undefined && hi !== null && v > hi) return [false, `> max (${pyStr(hi, spec.type)})`];
   return [true, ""];
@@ -407,7 +409,7 @@ export function rpmBucketPrefix(rfmRpmStr, index) {
 
 /** Every header line must start with '#' or '.'; blank -> '#', else '# ' prefix. */
 export function canonicalizeHeader(text) {
-  return text.split("\n").map((ln) => {
+  return text.split(RE_LINEBREAK).map((ln) => {
     const s = pyLstrip(ln);
     if (s === "") return "#";
     if (s.startsWith("#") || s.startsWith(".")) return ln;

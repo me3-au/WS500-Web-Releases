@@ -64,7 +64,11 @@ export class CommandPage {
       h("footer", { class: "page-foot" }, this.revertBtn, this.applyBtn));
   }
 
-  renderRaw() { this.rawEl.textContent = "Raw line: " + (this.cmd.dirty ? this.cmd.render() : wc.pyStrip(this.cmd.rawOriginal)); }
+  renderRaw() {
+    const raw = this.cmd.dirty ? this.cmd.render() : wc.pyStrip(this.cmd.rawOriginal);
+    this.rawEl.textContent = this.cmd.code === "SCN" && this.cmd.values[2]
+      ? "Raw line hidden because it contains a password." : "Raw line: " + raw;
+  }
 
   lookup(cmdCode, fieldName) {
     if (cmdCode === this.cmd.code) {
@@ -160,18 +164,21 @@ export class CommandPage {
   async apply() {
     const commit = await this.prepare();
     if (!commit) return;
-    commit();
-    return this.app.onCommandApplied(this);
+    return this.app.applyPage(this, commit);
   }
 
   // Staging lets Save validate every page before changing any baseline.
   async prepare() {
     const newValues = [];
     const bad = [];
+    let length = this.cmd.values.length;
     for (const r of this.rows) {
       const [v, ok] = r.value();
       if (!ok || !wc.validate(v, r.spec)[0]) bad.push(r.spec.name);
-      newValues.push(v);
+      const index = newValues.length;
+      const changed = r.isDirty();
+      if (changed) length = Math.max(length, index + 1);
+      newValues.push(changed ? v : (this.cmd.values[index] ?? v));
     }
     const byName = new Map(this.rows.map((r, i) => [r.spec.name, newValues[i]]));
     for (const r of this.rows) {
@@ -198,7 +205,7 @@ export class CommandPage {
           h("p", { text: "To leave the existing device password unchanged, clear the field instead." }))
         : h("div", {},
           h("p", { text: "You are about to clear the password value in this file." }),
-          h("p", { text: `The current value in the file (${pw.fileValue ? `'${pw.fileValue}'` : "empty"}) will be removed. On the device, the existing password will NOT be changed (per the v2.6.1 guide).` }));
+          h("p", { text: `The current file password will be removed. On the device, the existing password will NOT be changed (per the v2.6.1 guide).` }));
       if (!(await confirmDialog("Confirm password change", body, "Write password", { danger: !!newPw }))) return;
     }
     if (this.cmd.values.length > newValues.length) newValues.push(...this.cmd.values.slice(newValues.length));
@@ -207,10 +214,14 @@ export class CommandPage {
       await alertDialog("Voltage edits pending", "Apply or revert pending voltage edits before changing system voltage.");
       return;
     }
-    return () => {
-      this.cmd.values = newValues;
-      this.cmd.dirty = true;
-      this.rows.forEach((r, i) => r.resetTo(newValues[i]));
+    // Keep the explicit password slot when clearing it.
+    if (this.cmd.code === "SCN") length = Math.max(length, 3);
+    newValues.length = length;
+    return (target = this.cmd) => {
+      target.values = newValues;
+      target.dirty = true;
+      if (target === this.cmd)
+        this.rows.forEach((r, i) => r.resetTo(newValues[i] ?? wc.defaultStr(r.spec)));
     };
   }
 }

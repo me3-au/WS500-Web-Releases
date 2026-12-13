@@ -58,7 +58,7 @@ export class FieldRow {
     this.noteEl = h("div", { class: "cell note", "data-label": "Notes", "aria-live": "polite" });
     this.descBase = directionBadge(spec.direction ?? "") + (spec.name === "SV_Override"
       ? "Apply to refresh all voltage editors. Auto uses a 12 V reference until the system voltage is known."
-      : (spec.desc ?? "").replace("Must be less than Alt Derate (norm)", "Must not exceed Alt Derate (norm)"));
+      : (spec.desc ?? ""));
     this.descEl = h("div", { class: "desc", html: this.descBase });
 
     this.buildEditor();
@@ -130,7 +130,7 @@ export class FieldRow {
         break;
       }
       case "int": {
-        this.input = h("input", { type: "number", step: "1", inputmode: "numeric", "aria-label": label, oninput: onEdit });
+        this.input = h("input", { type: "number", step: "1", inputmode: spec.min < 0 ? "text" : "numeric", "aria-label": label, oninput: onEdit });
         guardWheel(this.input);
         this.editorEl.append(this.input);
         break;
@@ -138,7 +138,7 @@ export class FieldRow {
       case "float": {
         const dec = wc.specDecimals(spec);
         this.input = h("input", {
-          type: "number", step: String(10 ** -dec), inputmode: "decimal", "aria-label": label,
+          type: "number", step: String(10 ** -dec), inputmode: spec.min < 0 ? "text" : "decimal", "aria-label": label,
           oninput: onEdit,
           onchange: () => {   // tidy to the field's precision, as the Qt spinbox does
             const v = wc.pyFloat(this.input.value);
@@ -296,6 +296,7 @@ export class FieldRow {
         const n = wc.pyInt(raw);
         if (n === null) return [raw, false, "not a whole number"];
         const [lo, hi] = this.intRange;
+        if (spec.min_abs) return [raw, ...wc.validate(raw, spec)];
         if (n < lo) return [raw, false, `< min (${lo})`];
         if (n > hi) return [raw, false, `> max (${hi})`];
         return [String(n), true, ""];
@@ -344,6 +345,7 @@ export class FieldRow {
   // -- labels --------------------------------------------------------------
 
   rangeText() {
+    if (this.spec.min_abs) return this.spec.min + " .. -" + this.spec.min_abs + " or " + this.spec.min_abs + " .. " + this.spec.max;
     const s = this.spec;
     if (this.kind === "checkbox") return "0 or 1 (checkbox)";
     if (this.kind === "bitmask") return `bitmask 0..${s.max ?? 255}`;

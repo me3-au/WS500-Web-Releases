@@ -53,7 +53,7 @@ export function showDialog({ title, body, buttons, wide = false }) {
       btnRow.append(h("button", {
         class: b.primary ? "btn primary" : b.danger ? "btn danger" : "btn",
         disabled: b.disabled,
-        onclick: () => { dlg.close(); resolve(b.value); },
+        onclick: () => { dlg.close(); dlg.remove(); resolve(b.value); },
         text: b.label,
       }));
     }

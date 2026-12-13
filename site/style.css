@@ -324,8 +324,38 @@ html { scroll-padding-block: 96px 104px; }
   .legal-link { margin: 0; }
   .status { white-space: normal; overflow: auto; overflow-wrap: anywhere; position: fixed; inset: auto 0 0; z-index: 20; padding: 5px 12px; height: var(--status-h); background: var(--surface); border-top: 1px solid var(--border); }
 }
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .actions { grid-template-columns: repeat(3, 1fr); }
   .facts { grid-template-columns: 1fr; }
   .facts dt:not(:first-child) { margin-top: 6px; }
+}
+
+/* Pending and applied changes stay visible until the reviewed file is saved. */
+.row.modified { box-shadow: inset 4px 0 var(--accent); background: var(--accent-soft); }
+.row.modified .name { color: var(--accent); }
+input.modified, textarea.modified { border-color: var(--accent); box-shadow: inset 4px 0 var(--accent); }
+.modal:has(.review) { max-height: 92dvh; overflow: auto; }
+.review { overflow-wrap: anywhere; }
+.review p { margin: 8px 0; }
+.review-scroll { max-height: 42dvh; overflow: auto; }
+.review table { width: 100%; table-layout: fixed; border-spacing: 0; }
+.review th, .review td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--border); }
+.review th { position: sticky; top: 0; background: var(--surface-2); }
+.review th:first-child { width: 42%; }
+.review td:last-child { background: var(--accent-soft); font-weight: 600; }
+.review summary { padding: 12px 0; cursor: pointer; color: var(--accent); }
+@media (max-width: 900px) {
+  .check { min-width: 44px; }
+  input[type=checkbox], input[type=radio] { width: 21px; height: 21px; flex: none; }
+  .guide-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .modal { padding: 14px; width: calc(100vw - 16px); }
+  .review th, .review td { padding: 6px 4px; font-size: 13px; }
+  .modal:has(.review) .modal-buttons { position: sticky; bottom: 0; background: var(--surface); padding: 6px 0; }
+}
+@media (max-width: 480px) {
+  .modal-buttons .btn, .review .btn { width: 100%; }
+}
+@media (max-height: 650px) {
+  .modal:has(.review) .modal-buttons, .page-foot { position: static; }
+  .review-scroll { max-height: none; }
 }

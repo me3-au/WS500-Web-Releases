@@ -17,6 +17,7 @@
  * Security: schema text (desc, prefix maps) is trusted and rendered as HTML.
  * Anything read from a config file goes through textContent / escapeHtml.
  */
+import { review } from "./review.js";
 import { checkConfig } from "./checks.js";
 import * as wc from "./ws_config.js";
 import * as wt from "./ws_transfer.js";
@@ -116,6 +117,7 @@ class App {
     document.title = name ? `${name} - ${APP.APP_NAME}` : `${APP.APP_NAME} ${APP.VERSION}`;
     document.getElementById("doc-name").textContent = name || "";
     const unsaved = this.hasUnsavedWork();
+    if (this.cf && this.summary) this.highlightChanges();
     this.saveBtn.disabled = this.saveAsBtn.disabled = !this.cf || !!this.saving;
     this.sendBtn.disabled = !this.cf || !this.tmap;
     this.saveBtn.classList.toggle("attention", unsaved);
@@ -173,10 +175,19 @@ class App {
     this.setStatus("Couldn't load the sample file.", "err");
   }
 
-  load(text, fileName, handle) {
+  backup() {
+    this.download(this.original.data, "original-" + this.original.name);
+  }
+
+  load(text, fileName, handle, source = null) {
     let cf;
     try { cf = wc.parseText(text); }
     catch (e) { alertDialog("Parse error", e.message); return; }
+    this.original = source ?? { data: text, name: fileName };
+    this.newImport = !!source;
+    this.baseline = wc.parseText(text);
+    this.savedNotes = cf.headerComments().join("\n");
+    this.lastText = text;
     this.cf = cf;
     this.fileName = fileName;
     this.handle = handle;
@@ -262,9 +273,10 @@ class App {
     const isApp = kind === "app";
     const file = await this.pickFile(isApp ? ".json,application/json" : ".log,.txt,text/plain");
     if (!file) return;
-    let res, data = null;
+    let res, source, data = null;
     try {
-      const text = await this.readTextFile(file);
+      source = await file.arrayBuffer();
+      const text = new TextDecoder("utf-8").decode(source);
       if (isApp) {
         data = JSON.parse(text);
         res = wt.appJsonToConfig(data, this.schema, this.tmap, file.name);
@@ -298,7 +310,7 @@ class App {
       return;
     }
     const base = built.find("SCN")?.values[1] || file.name.replace(/\.[^.]+$/, "");
-    this.load(res.text, `${base}.txt`, null);
+    this.load(res.text, `${base}.txt`, null, { data: source, name: file.name });
     this.headerUnsaved = true;          // a new document: nothing on disk yet
     if (isApp && data.configuration?.system && typeof data.configuration.system === "object")
       delete data.configuration.system.DEVICE_PSWD;
@@ -488,7 +500,22 @@ class App {
 
   // -- save ------------------------------------------------------------------
 
-  async applyPending() {
+  highlightChanges() {
+    for (const page of this.pages) {
+      const saved = this.baseline.commands[this.cf.commands.indexOf(page.cmd)];
+      page.rows.forEach((row, i) => {
+        const changed = row.isDirty() || (page.cmd.values[i] ?? "") !== (saved.values[i] ?? "");
+        row.el.classList.toggle("modified", changed);
+        const label = row.spec.name + (changed ? " · Modified" : "");
+        if (row.nameEl.textContent !== label) row.nameEl.textContent = label;
+      });
+    }
+    const summary = this.summary;
+    summary.nameInput.classList.toggle("modified", this.currentName() !== (this.baseline.find("SCN")?.values[1] ?? ""));
+    summary.notes.classList.toggle("modified", summary.notes.value !== this.savedNotes);
+  }
+
+  async preparePending() {
     const commits = [];
     for (const page of this.pages) {
       if (!page.rows.some(r => r.isDirty())) continue;
@@ -497,15 +524,12 @@ class App {
         this.showPage(this.navItems.find(i => i.page === page).key);
         return false;
       }
-      commits.push(commit);
+      commits.push({ page, commit });
     }
-    for (const commit of commits) commit();
-    this.summary.commitNotes();
-    this.syncEditors();
-    return true;
+    return commits;
   }
 
-  async save({ saveAs = false, fromApply = false } = {}) {
+  async save({ saveAs = false, page = null, commit = null } = {}) {
     if (!this.cf) return false;
     if (this.saving) {
       this.setStatus("Save in progress. Save newer edits again when it finishes.", "warn");
@@ -514,7 +538,9 @@ class App {
     this.saving = true;
     this.updateChrome();
     try {
-      if (!fromApply && this.hasPendingEdits()) {
+      let commits = commit ? [{ page, commit }] : [];
+      let notes = page === this.summary;
+      if (!page && this.hasPendingEdits()) {
         const action = await showDialog({
           title: "Include pending edits?",
           body: "Applied changes only leaves pending edits in the editor, outside the file.",
@@ -524,7 +550,31 @@ class App {
             { label: "Apply all and save", value: "all", primary: true },
           ],
         });
-        if (!action || (action === "all" && !await this.applyPending())) return false;
+        if (!action) return false;
+        if (action === "all") {
+          commits = await this.preparePending();
+          if (!commits) return false;
+          notes = true;
+        }
+      }
+      // Stage the exact output separately so cancelling review leaves Revert available.
+      const current = this.cf;
+      const draft = wc.parseText(wc.renderFile(current));
+      for (const item of commits) item.commit(draft.commands[current.commands.indexOf(item.page.cmd)]);
+      if (notes) this.summary.commitNotes(draft);
+      const text = wc.renderForSave(draft);
+      const excluded = (!notes && this.summary.notes.value !== this.summary.headerInitial) ||
+        this.pages.some(p => !commits.some(item => item.page === p) && p.rows.some(r => r.isDirty()));
+      const action = !FSA_SAVE ? "Download" : this.handle && !saveAs ? "Save" : "Save as";
+      if ((text !== this.lastText || this.newImport || excluded) &&
+          !await review(this, text, action, excluded)) return false;
+      if (current !== this.cf) return false;
+      for (const item of commits) item.commit();
+      if (notes) this.summary.commitNotes();
+      if (commits.length || notes) this.syncEditors();
+      if (wc.renderForSave(current) !== text) {
+        this.setStatus("Configuration changed during review. Review again before saving.", "warn");
+        return false;
       }
       return await this.writeDocument(saveAs);
     } finally {
@@ -556,12 +606,16 @@ class App {
       return false;
     }
     if (snapshot !== this.cf) return false;
+    this.lastText = text;
+    this.baseline = wc.parseText(text);
+    this.newImport = false;
     if (text !== wc.renderForSave(snapshot)) {
       this.summary.setFile();
       this.setStatus("Earlier version saved. Newer changes still need saving.", "warn");
       return false;
     }
     wc.markSaved(snapshot);
+    this.savedNotes = this.summary.headerInitial;
     this.headerUnsaved = false;
     for (const p of this.pages) p.renderRaw();
     this.summary?.setFile();
@@ -594,14 +648,12 @@ class App {
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
-  /** Apply = save, where the browser can write the file in place. */
-  async afterApply(what) {
-    this.summary?.setNameSilent(this.currentName());
-    this.preview?.refresh();
-    this.updateChrome();
-    if (FSA_SAVE) await this.save({ fromApply: true });
-    else this.setStatus(`${what} applied. Click Download to save the file.`, "warn");
-    this.summary?.refresh();
+  async applyPage(page, commit = null) {
+    if (FSA_SAVE) return this.save({ page, commit });
+    if (commit) commit();
+    else this.summary.commitNotes();
+    this.syncEditors();
+    this.setStatus("Applied. Click Download to review and save the file.", "warn");
   }
 
   syncEditors() {
@@ -621,13 +673,6 @@ class App {
     this.preview.refresh();
     this.onAnyRowChanged();
   }
-
-  onCommandApplied(page) {
-    this.syncEditors();
-    return this.afterApply(cmdId(page.cmd));
-  }
-
-  onHeaderApplied() { return this.afterApply("Summary"); }
 
   onSummaryNameEdited(name) {
     const scn = this.cf?.find("SCN");
