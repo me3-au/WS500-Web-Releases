@@ -17,7 +17,7 @@ units, ranges and scaling. Protocol tokens and positions are retained for
 compatibility. The project supplies the implementation and editor help.
 The guide does not establish the app JSON format. Those mappings are inferred
 from field names and examples. See docs/TRANSFER_MAPPING.md and docs/REFERENCE.md
-in https://github.com/me3-au/WS500-Util for evidence and verification limits.
+in https://github.com/nfbr-net/WS500-Util for evidence and verification limits.
 
 Demonstration data
 
